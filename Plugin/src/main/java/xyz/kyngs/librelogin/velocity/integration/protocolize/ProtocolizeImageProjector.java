@@ -68,7 +68,7 @@ public class ProtocolizeImageProjector<P, S> extends AuthenticImageProjector<P, 
         for (int slot = 0; slot < 46; slot++) {
             inventory.add(ItemStack.NO_DATA);
         }
-        inventory.set(36, item);
+        inventory.set(40, item);
 
         // A lightweight limbo backend may not send the normal player-inventory
         // snapshot. Send a complete snapshot first so clients initialize window 0 and accept
@@ -78,13 +78,13 @@ public class ProtocolizeImageProjector<P, S> extends AuthenticImageProjector<P, 
                 new SetSlot()
                         .windowId(0)
                         .stateId(0)
-                        .slot((short) 36)
+                        .slot((short) 40)
                         .itemStack(item)
         );
 
         protocolize.sendPacket(
                 new HeldItemChange()
-                        .newSlot((short) 0)
+                        .newSlot((short) 4)
         );
 
         if (image.getWidth() != 128 || image.getHeight() != 128) {

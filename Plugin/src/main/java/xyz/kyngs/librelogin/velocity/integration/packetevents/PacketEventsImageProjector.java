@@ -25,6 +25,9 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 
 public class PacketEventsImageProjector<P, S> extends AuthenticImageProjector<P, S> implements ImageProjector<P> {
+    // Show the map in the middle of the hotbar (inventory slot 40 = hotbar index 4).
+    private static final int MAP_INVENTORY_SLOT = 40;
+    private static final int MAP_HOTBAR_INDEX = MAP_INVENTORY_SLOT - 36;
     public static final String SUPPORTED_CLIENT_RANGE = "1.13-26.4";
     public static final String REQUIRED_PACKET_EVENTS_VERSION = "2.15.0";
     public static final String MISSING_INTEGRATION_NOTICE = "No compatible QR-map integration found. Manual 2FA setup remains available. "
@@ -77,17 +80,17 @@ public class PacketEventsImageProjector<P, S> extends AuthenticImageProjector<P,
         for (int slot = 0; slot < 46; slot++) {
             inventory.add(ItemStack.EMPTY);
         }
-        inventory.set(36, mapItem);
+        inventory.set(MAP_INVENTORY_SLOT, mapItem);
 
         // A lightweight limbo backend may not emit the normal player-inventory
         // snapshot. Initialize the client inventory before the single-slot update so the
         // map item is accepted by modern clients instead of being ignored.
         user.sendPacket(new WrapperPlayServerWindowItems(0, 0, inventory, ItemStack.EMPTY));
-        user.sendPacket(new WrapperPlayServerSetSlot(0, 0, 36, mapItem));
+        user.sendPacket(new WrapperPlayServerSetSlot(0, 0, MAP_INVENTORY_SLOT, mapItem));
         // Only send downstream packets. Injecting a fake clientbound/upstream
         // HeldItemChange into the backend can violate the protocol state during
         // a limbo transfer and disconnect the player with a generic error.
-        user.sendPacket(new WrapperPlayServerHeldItemChange(0));
+        user.sendPacket(new WrapperPlayServerHeldItemChange(MAP_HOTBAR_INDEX));
 
         int[] pixels = image.getRGB(0, 0, 128, 128, null, 0, 128);
         byte[] data = new byte[pixels.length];
