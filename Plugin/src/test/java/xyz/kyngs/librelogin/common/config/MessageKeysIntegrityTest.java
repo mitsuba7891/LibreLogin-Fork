@@ -47,6 +47,6 @@ class MessageKeysIntegrityTest {
         assertTrue(fields > 100, "MessageKeys reflection found unexpectedly few keys");
         assertTrue(MessageKeys.PREFIX.defaultValue().isEmpty(), "global message prefix is opt-in and must default to disabled");
         assertTrue(MessageKeys.PROMPT_LOGIN.defaultValue().contains("%2fa%"), "login prompt must expose the dynamic 2FA placeholder");
-        assertTrue(MessageKeys.SYNTAX_LOGIN.defaultValue().contains("[2fa_code]"), "login syntax must keep the optional 2FA argument");
+        assertTrue(MessageKeys.SYNTAX_LOGIN.defaultValue().contains("%2fa%"), "login syntax must carry the dynamic 2FA marker");
     }
 }

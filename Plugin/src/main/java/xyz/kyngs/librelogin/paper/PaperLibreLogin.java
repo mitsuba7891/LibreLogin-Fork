@@ -126,10 +126,10 @@ public class PaperLibreLogin extends AuthenticLibreLogin<Player, World> {
         Bukkit.getScheduler().runTask(bootstrap, Bukkit.getServer()::restart);
     }
 
-    @SuppressWarnings("removal")
     private boolean isProxyConfigured() {
-        return Bukkit.spigot().getSpigotConfig().getBoolean("settings.bungeecord")
-                || Bukkit.spigot().getPaperConfig().getBoolean("settings.velocity-support.enabled");
+        // Paper 26.4 replaced the raw Spigot/Paper config views with this typed
+        // accessor, which already unifies bungeecord and velocity-support.
+        return Bukkit.getServerConfig().isProxyEnabled();
     }
 
     @Override

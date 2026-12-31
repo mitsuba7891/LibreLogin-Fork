@@ -13,7 +13,7 @@ plugins {
     id("java-library")
 }
 
-val packetEventsVersion = "2.14.0"
+val packetEventsVersion = "2.15.1"
 
 // The version lives in gradle.properties and is incremented by the root
 // 'bumpVersion' task on every build. Reading it lazily here ensures the
@@ -234,7 +234,7 @@ dependencies {
     testRuntimeOnly("com.google.guava:guava:30.0-jre")
     testRuntimeOnly("org.bouncycastle:bcprov-jdk18on:1.80")
     testImplementation("com.google.code.gson:gson:2.14.0")
-    testImplementation("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
+    testImplementation("com.velocitypowered:velocity-api:4.4.1")
     testImplementation("dev.simplix:protocolize-api:2.4.2")
     testImplementation("org.spongepowered:configurate-yaml:4.1.2")
     testImplementation("org.spongepowered:configurate-hocon:4.1.2")
@@ -248,8 +248,8 @@ dependencies {
     implementation(project(":API"))
 
     //Velocity
-    annotationProcessor("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
-    compileOnly("com.velocitypowered:velocity-api:3.4.0-SNAPSHOT")
+    annotationProcessor("com.velocitypowered:velocity-api:4.4.1")
+    compileOnly("com.velocitypowered:velocity-api:4.4.1")
     compileOnly("com.velocitypowered:velocity-proxy:3.2.0-SNAPSHOT-277")
 
     // MySQL-compatible databases
@@ -298,9 +298,9 @@ dependencies {
     libby("org.bstats:bstats-bukkit:3.0.2")
 
     //Paper
-    compileOnly("io.papermc.paper:paper-api:26.3.build.206-stable")
+    compileOnly("io.papermc.paper:paper-api:26.4.1.build.94-beta")
     //compileOnly "com.comphenix.protocol:ProtocolLib:5.1.0"
-    // 2.14.0 adds Minecraft 26.3 mappings and understands Paper 26.x version
+    // 2.15.1 adds Minecraft 26.4 mappings and understands Paper 26.x version
     // strings. Keep the Paper runtime and Velocity compile API aligned. PacketEvents
     // is resolved from the Codemc repository listed below.
     libby("com.github.retrooper:packetevents-spigot:$packetEventsVersion")
@@ -464,7 +464,7 @@ val releaseArchive = tasks.register<Zip>("releaseArchive") {
     }
     from(layout.projectDirectory.file("../release/README.md"))
     from(layout.projectDirectory.file("../release/CHANGELOG.md"))
-    from(layout.projectDirectory.file("../release/notes-v0.25.0.md"))
+    from(layout.projectDirectory.file("../release/notes-v0.25.1.md"))
     // Preserve the upstream license in the distributable package. LibreLogin
     // is MPL-2.0; the MIT notice under licenses/ belongs to a dependency.
     from(layout.projectDirectory.file("../LICENSE"))

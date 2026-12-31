@@ -35,8 +35,8 @@ class CommandHelpMenuTest {
             var suggestions = suggestions(messages);
             assertEquals(Math.min(CommandHelpMenu.PAGE_SIZE, entries.size() - (page - 1) * CommandHelpMenu.PAGE_SIZE), suggestions.size());
             for (var suggestion : suggestions) {
-                assertTrue(seen.add(suggestion.value().trim()), "Command repeated across pages");
-                assertFalse(suggestion.value().contains("<name>"), "Do not insert placeholders into chat input");
+                assertTrue(seen.add(suggested(suggestion).trim()), "Command repeated across pages");
+                assertFalse(suggested(suggestion).contains("<name>"), "Do not insert placeholders into chat input");
             }
             assertTrue(text(messages.get(1)).contains("Page " + page + "/" + pages));
         }
@@ -134,9 +134,14 @@ class CommandHelpMenuTest {
         return CommandHelpMenu.render(entries, page, "0.25.0", Component.text("Platform: test"));
     }
 
-    private static List<ClickEvent> suggestions(List<Component> messages) {
+    private static List<ClickEvent<?>> suggestions(List<Component> messages) {
         return messages.stream().map(Component::clickEvent).filter(java.util.Objects::nonNull)
                 .filter(click -> click.action() == ClickEvent.Action.SUGGEST_COMMAND).toList();
+    }
+
+    /** Adventure 5 carries the suggestion string in a typed payload. */
+    private static String suggested(ClickEvent<?> click) {
+        return ((ClickEvent.Payload.Text) click.payload()).value();
     }
 
     private static Component button(List<Component> messages, String label) {

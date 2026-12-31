@@ -31,17 +31,15 @@ class PacketEventsProtocolSupportTest {
 
     @Test
     void upperBoundMatchesTheMinecraft264Protocol() {
-        // The compile-time API here is 2.14.0, which predates 26.4; the bound
-        // is the protocol number itself, verified against PacketEvents 2.15+.
         assertEquals(778, PacketEventsProtocolSupport.MAX_SUPPORTED_PROTOCOL);
     }
 
     @Test
-    void libraryWithout264MappingsIsNotTreatedAsCompatible() {
-        // This test runs against the pinned 2.14.0 API, whose latest known
-        // client is 26.3. It must not advertise the 26.4 line as supported.
-        assertEquals(777, ClientVersion.getLatest().getProtocolVersion());
-        assertFalse(PacketEventsImageProjector.compatible());
+    void pinnedLibraryWith264MappingsIsCompatible() {
+        // The pinned compile/test API is 2.15.1, whose latest known client is
+        // 26.4, so the projector must consider it usable.
+        assertEquals(778, ClientVersion.getLatest().getProtocolVersion());
+        assertTrue(PacketEventsImageProjector.compatible());
     }
 
     @Test
@@ -50,6 +48,15 @@ class PacketEventsProtocolSupportTest {
         assertFalse(PacketEventsProtocolSupport.hasRequiredMappings(776));
         assertFalse(PacketEventsProtocolSupport.hasRequiredMappings(-1));
         assertTrue(PacketEventsProtocolSupport.hasRequiredMappings(778));
+    }
+
+    @Test
+    void clientsBeyondTheLibraryCeilingAreClampedToTheLatestKnownVersion() {
+        // Minecraft 26.4.1 (779) has no release mapping yet; PacketEvents
+        // resolves unknown protocols to its newest known client, so those
+        // players still receive the map built for 26.4.
+        assertEquals(ClientVersion.V_26_4, ClientVersion.getById(779));
+        assertTrue(PacketEventsProtocolSupport.supports(ClientVersion.getById(779).getProtocolVersion()));
     }
 
     @Test

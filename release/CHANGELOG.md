@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.25.1 — 2FA setup polish and QR delivery fixes
+
+- `/2fa` setup message: centered multi-line banner with clickable `otpauth://` URI and compact click-to-copy `[COPY SECRET]`/`[COPY URI]` buttons; `FifthMessagesMigrator` rewrites older layouts.
+- `/2fa` requests a backend snap to the lobby spawn (`wheily:auth_guard` hint; AquaSpawn-aware with WheilyAuthGuard 1.4.7+). QR map now lands in the middle hotbar slot.
+- `Usage: /login` and the help menu only show `[2fa_code]` for accounts with second factor enabled (dynamic `%2fa%` marker, `SixthMessagesMigrator`); already-authenticated players get the "already authorized" reply; usage colours render through ACF again.
+- QR maps work with PacketEvents 2.15.x up to Minecraft 26.4 (26.4.1 clients clamp to 26.4); the Velocity jar no longer shadows the PacketEvents plugin with a libby-downloaded API copy.
+- Updated Velocity API to 4.4.1, Paper API to 26.4.1.build.94-beta and PacketEvents to 2.15.1; `isProxyConfigured` uses Paper's `ServerConfiguration#isProxyEnabled`.
+
 ## 0.25.0 — Minecraft 26.3 and complete command help
 
 - Added complete permission-aware command help with six-command pages, clickable navigation and `/librelogin help [page]`.
