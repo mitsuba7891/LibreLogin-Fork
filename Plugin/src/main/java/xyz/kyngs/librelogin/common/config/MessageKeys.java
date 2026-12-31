@@ -828,10 +828,7 @@ public class MessageKeys {
 
     public static final ConfigurationKey<String> TOTP_MANUAL_INFO = new ConfigurationKey<>(
             "totp-manual-info",
-            """
-                    [center]<gray>Or set it up manually with this secret:
-                    [center]<yellow><bold>%secret%</bold></yellow> <dark_gray>(click to copy)</dark_gray>
-                    [center]<gray>Provisioning URI: <aqua><underlined>%uri%</underlined></aqua> <dark_gray>(click to copy)</dark_gray>""",
+            "[center]<gray>Or set it up manually: <yellow><bold>%secret%</bold></yellow> <dark_gray>|</dark_gray> <aqua><underlined>%uri%</underlined></aqua>",
             "This message is displayed in chat as a fallback when the player cannot scan the 2FA QR map. The %secret% and %uri% placeholders are replaced automatically.",
             ConfigurateHelper::getString
     );
@@ -898,8 +895,8 @@ public class MessageKeys {
 
     public static final ConfigurationKey<String> SYNTAX_LOGIN = new ConfigurationKey<>(
             "syntax.login",
-            "<password> [2fa_code]",
-            "This message is displayed when the player attempts to login with wrong syntax.",
+            "<password>%2fa%",
+            "This message is displayed when the player attempts to login with wrong syntax. The %2fa% placeholder expands to the [2fa_code] hint only for accounts that have two factor enabled.",
             ConfigurateHelper::getString
     );
 

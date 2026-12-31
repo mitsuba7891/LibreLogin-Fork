@@ -168,11 +168,21 @@ public class CommandProvider<P, S> extends AuthenticHandler<P, S> {
                     .distinct().sorted().toList());
             if (name.equals("librelogin help")) aliases.add("/librelogin");
             entries.add(new CommandHelpMenu.Entry(path,
-                    manager.getLocales().replaceI18NStrings(command.getSyntaxText(issuer)),
+                    twoFactorHint(issuer, manager.getLocales().replaceI18NStrings(command.getSyntaxText(issuer))),
                     manager.getLocales().replaceI18NStrings(command.getHelpText()),
                     aliases, command.getRequiredPermissions()));
         });
         return CommandHelpMenu.visibleEntries(entries, permission -> manager.hasPermission(issuer, permission));
+    }
+
+    /**
+     * Expands the {@code %2fa%} marker in command syntax strings (see
+     * {@link Command#hasTwoFactorEnabled}) so the help menu does not advertise
+     * {@code [2fa_code]} to accounts without two factor.
+     */
+    private String twoFactorHint(CommandIssuer issuer, String syntax) {
+        if (!syntax.contains("%2fa%")) return syntax;
+        return syntax.replace("%2fa%", Command.hasTwoFactorEnabled(plugin, issuer) ? Command.TWO_FACTOR_SYNTAX_HINT : "");
     }
 
     public void registerConfirm(UUID uuid) {

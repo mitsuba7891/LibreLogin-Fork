@@ -39,16 +39,22 @@ public class FifthMessagesMigrator implements ConfigurationMigrator {
             "Manual setup: enter this secret in your authenticator: &e%secret%\n"
                     + "&fOr use this provisioning URI: &e%uri%";
 
-    private static final String NEW_MANUAL_INFO = """
+    /** Multi-line layout shipped briefly between the original and the buttons. */
+    private static final String INTERMEDIATE_MANUAL_INFO = """
             [center]<gray>Or set it up manually with this secret:
             [center]<yellow><bold>%secret%</bold></yellow> <dark_gray>(click to copy)</dark_gray>
             [center]<gray>Provisioning URI: <aqua><underlined>%uri%</underlined></aqua> <dark_gray>(click to copy)</dark_gray>""";
+
+    private static final String NEW_MANUAL_INFO =
+            "[center]<gray>Or set it up manually: <yellow><bold>%secret%</bold></yellow>"
+                    + " <dark_gray>|</dark_gray> <aqua><underlined>%uri%</underlined></aqua>";
 
     @Override
     public void migrate(ConfigurateHelper helper, Logger logger) {
         replaceIfDefault(helper, "totp-show-info", OLD_SHOW_INFO, NEW_SHOW_INFO);
         replaceIfDefault(helper, "totp-generating", OLD_GENERATING, NEW_GENERATING);
         replaceIfDefault(helper, "totp-manual-info", OLD_MANUAL_INFO, NEW_MANUAL_INFO);
+        replaceIfDefault(helper, "totp-manual-info", INTERMEDIATE_MANUAL_INFO, NEW_MANUAL_INFO);
     }
 
     private void replaceIfDefault(ConfigurateHelper helper, String key, String oldDefault, String newDefault) {

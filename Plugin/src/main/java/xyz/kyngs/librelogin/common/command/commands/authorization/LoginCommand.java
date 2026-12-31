@@ -6,8 +6,11 @@
 
 package xyz.kyngs.librelogin.common.command.commands.authorization;
 
+import co.aikar.commands.CommandIssuer;
+import co.aikar.commands.RegisteredCommand;
 import co.aikar.commands.annotation.*;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
 import xyz.kyngs.librelogin.api.event.events.AuthenticatedEvent;
 import xyz.kyngs.librelogin.api.event.events.WrongPasswordEvent.AuthenticationSource;
 import xyz.kyngs.librelogin.common.AuthenticLibreLogin;
@@ -73,6 +76,27 @@ public class LoginCommand<P> extends AuthorizationCommand<P> {
             sender.sendMessage(getMessage("info-logged-in"));
             getAuthorizationProvider().authorize(user, player, AuthenticatedEvent.AuthenticationReason.LOGIN);
         });
+    }
+
+    /**
+     * ACF renders {@code Usage: /login ...} from the static {@code syntax.login}
+     * message, which told every player about {@code [2fa_code]} even when their
+     * account had no second factor. The message now carries a {@code %2fa%}
+     * marker that is expanded here (and in the help menu) only when the sender
+     * actually has TOTP configured.
+     */
+    @Override
+    public void showSyntax(CommandIssuer issuer, RegisteredCommand<?> cmd) {
+        var syntax = getMessage("syntax.login",
+                "%2fa%", hasTwoFactorEnabled(plugin, issuer) ? TWO_FACTOR_SYNTAX_HINT : "");
+        var usage = getMessage("error-invalid-syntax")
+                .replaceText(builder -> builder
+                        .matchLiteral("{command}")
+                        .replacement(Component.text("/" + cmd.getCommand())))
+                .replaceText(builder -> builder
+                        .matchLiteral("{syntax}")
+                        .replacement(syntax));
+        plugin.getAudienceFromIssuer(issuer).sendMessage(usage);
     }
 
     private void recordWrongCredential(xyz.kyngs.librelogin.api.database.User user,

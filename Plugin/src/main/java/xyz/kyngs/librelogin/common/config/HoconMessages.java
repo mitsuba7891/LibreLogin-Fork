@@ -20,6 +20,7 @@ import xyz.kyngs.librelogin.common.config.migrate.messages.FifthMessagesMigrator
 import xyz.kyngs.librelogin.common.config.migrate.messages.SecondMessagesMigrator;
 import xyz.kyngs.librelogin.common.config.migrate.messages.ThirdMessagesMigrator;
 import xyz.kyngs.librelogin.common.config.migrate.messages.FourthMessagesMigrator;
+import xyz.kyngs.librelogin.common.config.migrate.messages.SixthMessagesMigrator;
 import xyz.kyngs.librelogin.common.util.GeneralUtil;
 import xyz.kyngs.utils.legacymessage.LegacyMessage;
 
@@ -124,7 +125,8 @@ public class HoconMessages implements Messages {
                 new SecondMessagesMigrator(),
                 new ThirdMessagesMigrator(),
                 new FourthMessagesMigrator(),
-                new FifthMessagesMigrator()
+                new FifthMessagesMigrator(),
+                new SixthMessagesMigrator()
         );
 
         messages.clear();

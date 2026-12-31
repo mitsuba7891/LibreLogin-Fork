@@ -7,6 +7,7 @@
 package xyz.kyngs.librelogin.common.command;
 
 import co.aikar.commands.BaseCommand;
+import co.aikar.commands.CommandIssuer;
 import co.aikar.commands.MessageKeys;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.TextComponent;
@@ -45,6 +46,29 @@ public class Command<P> extends BaseCommand {
 
     protected TextComponent getMessage(String key, String... replacements) {
         return getMessages().getMessage(key, replacements);
+    }
+
+    /**
+     * Text appended in place of the {@code %2fa%} syntax marker when the
+     * account has two factor enabled (see {@link #hasTwoFactorEnabled}).
+     */
+    public static final String TWO_FACTOR_SYNTAX_HINT = " [2fa_code]";
+
+    /**
+     * Whether the player behind {@code issuer} currently has a TOTP secret.
+     * Used to hide the {@code [2fa_code]} usage hints from accounts without
+     * two factor, so they are not told to pass a code they never set up.
+     * Console senders and unknown players simply get {@code false}; the user
+     * session is already loaded by the time commands run, so this does not
+     * hit the database.
+     */
+    public static <P> boolean hasTwoFactorEnabled(AuthenticLibreLogin<P, ?> plugin, CommandIssuer issuer) {
+        var player = plugin.getPlayerFromIssuer(issuer);
+        if (player == null) return false;
+
+        var uuid = plugin.getPlatformHandle().getUUIDForPlayer(player);
+        var user = plugin.getUserSessionService().findActiveOrLoad(uuid);
+        return user != null && user.getSecret() != null;
     }
 
     protected AuthenticAuthorizationProvider<P, ?> getAuthorizationProvider() {

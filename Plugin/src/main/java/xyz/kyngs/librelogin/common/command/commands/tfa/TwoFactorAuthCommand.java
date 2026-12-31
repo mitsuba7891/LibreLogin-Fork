@@ -110,25 +110,27 @@ public class TwoFactorAuthCommand<P> extends Command<P> {
     }
 
     /**
-     * Builds the manual setup message with click-to-copy behaviour: the secret
-     * and the provisioning URI become clickable (they copy themselves to the
-     * clipboard) without injecting values into the MiniMessage source, so the
-     * message stays fully configurable through the {@code %secret%} and
-     * {@code %uri%} placeholders. Replacement components inherit the style of
-     * the text they replace.
+     * Builds the manual setup message as compact copy buttons: the
+     * {@code %secret%} and {@code %uri%} placeholders in the configured text
+     * become {@code [COPY SECRET]} / {@code [COPY URI]} buttons that copy the
+     * real values to the clipboard, with the full value shown on hover. This
+     * keeps the chat tidy (long secrets and URIs no longer wrap) without
+     * injecting values into the MiniMessage source, so the message stays
+     * fully configurable. Replacement components inherit the style of the
+     * text they replace.
      */
     private Component clickableManualInfo(String secret, String uri) {
         Component message = getMessage("totp-manual-info");
         message = message.replaceText(builder -> builder
                 .matchLiteral("%secret%")
-                .replacement(Component.text(secret)
+                .replacement(Component.text("[COPY SECRET]")
                         .clickEvent(ClickEvent.copyToClipboard(secret))
-                        .hoverEvent(HoverEvent.showText(Component.text("Click to copy the secret")))));
+                        .hoverEvent(HoverEvent.showText(Component.text(secret + " — click to copy")))));
         var uriComponent = uri == null
                 ? Component.text("unavailable")
-                : Component.text(uri)
+                : Component.text("[COPY URI]")
                         .clickEvent(ClickEvent.copyToClipboard(uri))
-                        .hoverEvent(HoverEvent.showText(Component.text("Click to copy the provisioning URI")));
+                        .hoverEvent(HoverEvent.showText(Component.text(uri + " — click to copy")));
         return message.replaceText(builder -> builder
                 .matchLiteral("%uri%")
                 .replacement(uriComponent));
