@@ -156,7 +156,7 @@ public class VelocityLibreLogin extends AuthenticLibreLogin<Player, RegisteredSe
     @Override
     protected AuthenticImageProjector<Player, RegisteredServer> provideImageProjector() {
         // PacketEvents is the maintained cross-version path and supports the
-        // current protocol line through Minecraft 26.3. It is installed as a
+        // current protocol line through Minecraft 26.4. It is installed as a
         // separate Velocity plugin so its injector owns the player channels.
         if (pluginPresent("packetevents")) {
             if (PacketEventsImageProjector.compatible()) {
@@ -164,7 +164,7 @@ public class VelocityLibreLogin extends AuthenticLibreLogin<Player, RegisteredSe
                         + PacketEventsImageProjector.SUPPORTED_CLIENT_RANGE + ".");
                 return new PacketEventsImageProjector<>(this);
             }
-            getLogger().warn("Installed PacketEvents has no Minecraft 26.3 mappings. Update to "
+            getLogger().warn("Installed PacketEvents has no Minecraft 26.4 mappings. Update to "
                     + PacketEventsImageProjector.REQUIRED_PACKET_EVENTS_VERSION
                     + "+; falling back to legacy Protocolize or manual 2FA setup.");
         }

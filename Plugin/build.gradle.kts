@@ -357,6 +357,19 @@ val generateLibbyJson = tasks.register("generateLibbyJson") {
         val output = generatedLibbyDir.get().file("libby.json").asFile
         output.parentFile.mkdirs()
         output.writeText(JsonOutput.toJson(json))
+
+        // On Velocity, PacketEvents is a separate plugin that owns its API classes.
+        // A libby-downloaded API copy would shadow the plugin's classes and
+        // PacketEvents.getAPI() would never see the initialised instance, so the
+        // Velocity jar ships this filtered list. The Paper jar keeps the full one:
+        // it bootstraps PacketEvents itself.
+        @Suppress("UNCHECKED_CAST")
+        val velocityLibraries = (json["libraries"] as List<Map<String, String>>)
+            .filterNot { it["group"] == "com{}github{}retrooper" }
+        val velocityJson = LinkedHashMap(json)
+        velocityJson["libraries"] = velocityLibraries
+        generatedLibbyDir.get().file("libby-velocity.json").asFile
+            .writeText(JsonOutput.toJson(velocityJson))
     }
 }
 
@@ -377,7 +390,8 @@ val paperJar = platformJar("paperJar", listOf(
     "xyz/kyngs/librelogin/velocity/**",
     "xyz/kyngs/librelogin/paper/tinyauth/**",
     "velocity-plugin.json",
-    "authlimbo-plugin.yml"
+    "authlimbo-plugin.yml",
+    "libby-velocity.json"
 ))
 paperJar.configure {
     archiveFileName.set(providers.provider { "LibreLogin-Paper-${readVersionFromProperties()}.jar" })
@@ -387,10 +401,17 @@ val velocityJar = platformJar("velocityJar", listOf(
     "xyz/kyngs/librelogin/paper/**",
     "plugin.yml",
     "paper-plugin.yml",
-    "authlimbo-plugin.yml"
+    "authlimbo-plugin.yml",
+    "libby.json",
+    "libby-velocity.json"
 ))
 velocityJar.configure {
     archiveFileName.set(providers.provider { "LibreLogin-Velocity-${readVersionFromProperties()}.jar" })
+    // Swap in the PacketEvents-free library list (see generateLibbyJson).
+    from(generatedLibbyDir) {
+        include("libby-velocity.json")
+        rename("libby-velocity.json", "libby.json")
+    }
 }
 
 val authLimboJar = tasks.register<Jar>("authLimboJar") {

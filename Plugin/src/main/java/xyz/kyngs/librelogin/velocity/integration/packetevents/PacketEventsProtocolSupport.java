@@ -8,7 +8,7 @@ package xyz.kyngs.librelogin.velocity.integration.packetevents;
 
 final class PacketEventsProtocolSupport {
     static final int MIN_SUPPORTED_PROTOCOL = 393; // Minecraft 1.13
-    static final int MAX_SUPPORTED_PROTOCOL = 777; // Minecraft 26.3, PacketEvents 2.14.0+
+    static final int MAX_SUPPORTED_PROTOCOL = 778; // Minecraft 26.4, PacketEvents 2.15.0+
 
     private PacketEventsProtocolSupport() {
     }
