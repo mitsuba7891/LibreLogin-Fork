@@ -10,6 +10,9 @@ import co.aikar.commands.annotation.CommandAlias;
 import co.aikar.commands.annotation.Default;
 import co.aikar.commands.annotation.Description;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import xyz.kyngs.librelogin.common.AuthenticLibreLogin;
 import xyz.kyngs.librelogin.common.command.Command;
 import xyz.kyngs.librelogin.common.command.InvalidCommandArgument;
@@ -57,17 +60,28 @@ public class TwoFactorAuthCommand<P> extends Command<P> {
             var data = totpProvider.generate(user);
 
             auth.beginTwoFactorAuthAsync(user, player, data).whenComplete((failure, transferError) -> {
-                if (failure != null || transferError != null) return;
+                var transferFailure = failure != null ? failure : transferError;
+                if (transferFailure != null) {
+                    // Report the failure instead of leaving the player stuck at
+                    // "Generating 2FA code..." with no follow-up message.
+                    plugin.getLogger().warn("2FA setup could not move "
+                            + plugin.getPlatformHandle().getUsernameForPlayer(player)
+                            + " to a limbo server", transferFailure);
+                    sender.sendMessage(getMessage("error-unknown"));
+                    return;
+                }
 
                 plugin.cancelOnExit(plugin.delay(() -> {
                     if (!auth.isAwaiting2FA(player)) return;
 
+                    // Tell the backend the setup started so lobby-side plugins
+                    // (e.g. WheilyAuthGuard) can move the player to spawn,
+                    // where the QR map is placed. No-op without a listener.
+                    plugin.getPlatformHandle().notifyTwoFactorSetupStarted(player);
+
                     // Deliver the manual route before any optional map packets.
                     sender.sendMessage(getMessage("totp-show-info"));
-                    sender.sendMessage(getMessage("totp-manual-info",
-                            "%secret%", data.secret(),
-                            "%uri%", data.provisioningUri() == null ? "unavailable" : data.provisioningUri()
-                    ));
+                    sender.sendMessage(clickableManualInfo(data.secret(), data.provisioningUri()));
 
                     if (qrAvailable) {
                         try {
@@ -93,5 +107,30 @@ public class TwoFactorAuthCommand<P> extends Command<P> {
                 }, plugin.getConfiguration().get(ConfigurationKeys.TOTP_DELAY)), player);
             });
         });
+    }
+
+    /**
+     * Builds the manual setup message with click-to-copy behaviour: the secret
+     * and the provisioning URI become clickable (they copy themselves to the
+     * clipboard) without injecting values into the MiniMessage source, so the
+     * message stays fully configurable through the {@code %secret%} and
+     * {@code %uri%} placeholders. Replacement components inherit the style of
+     * the text they replace.
+     */
+    private Component clickableManualInfo(String secret, String uri) {
+        Component message = getMessage("totp-manual-info");
+        message = message.replaceText(builder -> builder
+                .matchLiteral("%secret%")
+                .replacement(Component.text(secret)
+                        .clickEvent(ClickEvent.copyToClipboard(secret))
+                        .hoverEvent(HoverEvent.showText(Component.text("Click to copy the secret")))));
+        var uriComponent = uri == null
+                ? Component.text("unavailable")
+                : Component.text(uri)
+                        .clickEvent(ClickEvent.copyToClipboard(uri))
+                        .hoverEvent(HoverEvent.showText(Component.text("Click to copy the provisioning URI")));
+        return message.replaceText(builder -> builder
+                .matchLiteral("%uri%")
+                .replacement(uriComponent));
     }
 }

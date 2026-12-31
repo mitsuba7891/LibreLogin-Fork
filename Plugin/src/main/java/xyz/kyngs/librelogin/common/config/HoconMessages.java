@@ -16,6 +16,7 @@ import xyz.kyngs.librelogin.api.Logger;
 import xyz.kyngs.librelogin.api.configuration.CorruptedConfigurationException;
 import xyz.kyngs.librelogin.api.configuration.Messages;
 import xyz.kyngs.librelogin.common.config.migrate.messages.FirstMessagesMigrator;
+import xyz.kyngs.librelogin.common.config.migrate.messages.FifthMessagesMigrator;
 import xyz.kyngs.librelogin.common.config.migrate.messages.SecondMessagesMigrator;
 import xyz.kyngs.librelogin.common.config.migrate.messages.ThirdMessagesMigrator;
 import xyz.kyngs.librelogin.common.config.migrate.messages.FourthMessagesMigrator;
@@ -122,7 +123,8 @@ public class HoconMessages implements Messages {
                 new FirstMessagesMigrator(),
                 new SecondMessagesMigrator(),
                 new ThirdMessagesMigrator(),
-                new FourthMessagesMigrator()
+                new FourthMessagesMigrator(),
+                new FifthMessagesMigrator()
         );
 
         messages.clear();

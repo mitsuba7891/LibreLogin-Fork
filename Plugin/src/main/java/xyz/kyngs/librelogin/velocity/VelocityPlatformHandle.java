@@ -7,13 +7,17 @@
 package xyz.kyngs.librelogin.velocity;
 
 import com.google.common.base.MoreObjects;
+import com.velocitypowered.api.proxy.ConnectionRequestBuilder;
 import com.velocitypowered.api.proxy.Player;
+import com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import xyz.kyngs.librelogin.api.PlatformHandle;
 import xyz.kyngs.librelogin.api.server.ServerPing;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,14 +43,49 @@ public class VelocityPlatformHandle implements PlatformHandle<Player, Registered
 
     @Override
     public CompletableFuture<Throwable> movePlayer(Player player, RegisteredServer to) {
-        return player.createConnectionRequest(to).connect().thenApply(result -> {
-            var reason = result.getReasonComponent();
-            return result.isSuccessful()
-                    ? null
-                    : reason.map(component -> new RuntimeException(
-                            "Failed to move player: " + Component.empty().append(component).content()
-                    )).orElseGet(() -> new RuntimeException("Failed to move player"));
-        });
+        return player.createConnectionRequest(to).connect().thenApply(VelocityPlatformHandle::transferFailure);
+    }
+
+    private static final MinecraftChannelIdentifier GUARD_CHANNEL =
+            MinecraftChannelIdentifier.create("wheily", "auth_guard");
+    private static final byte[] SPAWN_HINT = "tosp".getBytes(StandardCharsets.US_ASCII);
+
+    /**
+     * Tells the backend the player is on that a 2FA setup started, so plugins
+     * like WheilyAuthGuard's LobbyGuard can teleport the player to the lobby
+     * spawn (where the QR map is). The hint is a 4-byte payload on the guard
+     * channel; backends without the listener simply drop it. Channel
+     * registration is idempotent, so it is safe to do lazily here.
+     */
+    @Override
+    public void notifyTwoFactorSetupStarted(Player player) {
+        try {
+            plugin.getServer().getChannelRegistrar().register(GUARD_CHANNEL);
+            player.getCurrentServer().ifPresent(connection ->
+                    connection.sendPluginMessage(GUARD_CHANNEL, SPAWN_HINT));
+        } catch (Throwable throwable) {
+            plugin.getLogger().debug("Could not send the 2FA spawn hint to the backend", throwable);
+        }
+    }
+
+    /**
+     * Converts a connection result into a failure, if there was one.
+     * Velocity reports {@code ALREADY_CONNECTED}, not {@code SUCCESS}, when the
+     * player is already on the requested backend, which is a normal outcome for
+     * shared limbo/lobby configurations (for example a 2FA setup that moves the
+     * player to the limbo they are standing in). The player is where they were
+     * asked to be, so that result must not be treated as a failed move.
+     */
+    static Throwable transferFailure(ConnectionRequestBuilder.Result result) {
+        if (result.isSuccessful() || result.getStatus() == ConnectionRequestBuilder.Status.ALREADY_CONNECTED) {
+            return null;
+        }
+        var reason = result.getReasonComponent();
+        return reason.map(component -> new RuntimeException(
+                // content() alone only returns the root component's own text and
+                // drops children; serialize the full component tree instead.
+                "Failed to move player: " + PlainTextComponentSerializer.plainText().serialize(component)
+        )).orElseGet(() -> new RuntimeException("Failed to move player"));
     }
 
     @Override

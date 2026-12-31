@@ -810,23 +810,28 @@ public class MessageKeys {
     public static final ConfigurationKey<String> TOTP_SHOW_INFO = new ConfigurationKey<>(
             "totp-show-info",
             """
-                    Please scan the QR code on the map into your 2FA app. For example, Google Authenticator or Authy.
-                    When you are complete, please execute the /2faconfirm <code> command to finish the process.
-                    Disconnect to abort.""",
+                    [center]<gradient:#f7d94c:#f5576c><bold>TWO-FACTOR SETUP</bold></gradient>
+                    [center]<gray>Scan the QR code on the map with your 2FA app,
+                    [center]<gray>for example Google Authenticator or Authy.
+                    [center]<yellow>/2faconfirm <code></yellow> <gray>to finish the setup.
+                    [center]<dark_gray>Disconnecting aborts the process.""",
             "This message is displayed when the player is prompted to scan the 2FA QR code.",
             ConfigurateHelper::getString
     );
 
     public static final ConfigurationKey<String> TOTP_GENERATING = new ConfigurationKey<>(
             "totp-generating",
-            "Generating 2FA code...",
+            "[center]<yellow>Generating 2FA code...",
             "This message is displayed when player has begun the 2FA enable procedure.",
             ConfigurateHelper::getString
     );
 
     public static final ConfigurationKey<String> TOTP_MANUAL_INFO = new ConfigurationKey<>(
             "totp-manual-info",
-            "Manual setup: enter this secret in your authenticator: &e%secret%\n&fOr use this provisioning URI: &e%uri%",
+            """
+                    [center]<gray>Or set it up manually with this secret:
+                    [center]<yellow><bold>%secret%</bold></yellow> <dark_gray>(click to copy)</dark_gray>
+                    [center]<gray>Provisioning URI: <aqua><underlined>%uri%</underlined></aqua> <dark_gray>(click to copy)</dark_gray>""",
             "This message is displayed in chat as a fallback when the player cannot scan the 2FA QR map. The %secret% and %uri% placeholders are replaced automatically.",
             ConfigurateHelper::getString
     );

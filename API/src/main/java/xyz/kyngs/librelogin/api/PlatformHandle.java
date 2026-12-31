@@ -50,6 +50,17 @@ public interface PlatformHandle<P, S> {
     CompletableFuture<Throwable> movePlayer(P player, S to);
 
     /**
+     * Called when a player begins the two-factor authentication setup and may
+     * need to be repositioned by the backend they are currently connected to,
+     * for example teleported to the lobby spawn so a physical QR map can be
+     * reached. Platforms without such a notion should leave this as a no-op.
+     *
+     * @param player the player that started the two-factor setup
+     */
+    default void notifyTwoFactorSetupStarted(P player) {
+    }
+
+    /**
      * Kicks the player from the server with the specified reason.
      *
      * @param player the player to be kicked
