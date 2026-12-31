@@ -7,13 +7,14 @@
 package xyz.kyngs.librelogin.common.command.commands.authorization;
 
 import co.aikar.commands.CommandIssuer;
+import co.aikar.commands.MessageType;
 import co.aikar.commands.RegisteredCommand;
 import co.aikar.commands.annotation.*;
 import net.kyori.adventure.audience.Audience;
-import net.kyori.adventure.text.Component;
 import xyz.kyngs.librelogin.api.event.events.AuthenticatedEvent;
 import xyz.kyngs.librelogin.api.event.events.WrongPasswordEvent.AuthenticationSource;
 import xyz.kyngs.librelogin.common.AuthenticLibreLogin;
+import xyz.kyngs.librelogin.common.command.CommandProvider;
 import xyz.kyngs.librelogin.common.command.InvalidCommandArgument;
 import xyz.kyngs.librelogin.common.event.events.AuthenticWrongPasswordEvent;
 
@@ -82,21 +83,23 @@ public class LoginCommand<P> extends AuthorizationCommand<P> {
      * ACF renders {@code Usage: /login ...} from the static {@code syntax.login}
      * message, which told every player about {@code [2fa_code]} even when their
      * account had no second factor. The message now carries a {@code %2fa%}
-     * marker that is expanded here (and in the help menu) only when the sender
-     * actually has TOTP configured.
+     * marker expanded here only when the sender actually has TOTP configured.
+     * The message is sent through ACF itself so its {@code <c2>}/{@code <c3>}
+     * colour tags keep working. Players that are already logged in get the
+     * usual "already authorized" reply instead of a usage reminder.
      */
     @Override
     public void showSyntax(CommandIssuer issuer, RegisteredCommand<?> cmd) {
-        var syntax = getMessage("syntax.login",
-                "%2fa%", hasTwoFactorEnabled(plugin, issuer) ? TWO_FACTOR_SYNTAX_HINT : "");
-        var usage = getMessage("error-invalid-syntax")
-                .replaceText(builder -> builder
-                        .matchLiteral("{command}")
-                        .replacement(Component.text("/" + cmd.getCommand())))
-                .replaceText(builder -> builder
-                        .matchLiteral("{syntax}")
-                        .replacement(syntax));
-        plugin.getAudienceFromIssuer(issuer).sendMessage(usage);
+        var player = plugin.getPlayerFromIssuer(issuer);
+        if (player != null && getAuthorizationProvider().isAuthorized(player)) {
+            plugin.getAudienceFromIssuer(issuer).sendMessage(getMessage("error-already-authorized"));
+            return;
+        }
+
+        var syntax = CommandProvider.ACF_SERIALIZER.serialize(getMessage("syntax.login",
+                "%2fa%", hasTwoFactorEnabled(plugin, issuer) ? TWO_FACTOR_SYNTAX_HINT : ""));
+        issuer.sendMessage(MessageType.SYNTAX, co.aikar.commands.MessageKeys.INVALID_SYNTAX,
+                "{command}", "/" + cmd.getCommand(), "{syntax}", syntax);
     }
 
     private void recordWrongCredential(xyz.kyngs.librelogin.api.database.User user,
