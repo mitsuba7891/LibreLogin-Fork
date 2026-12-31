@@ -2,17 +2,17 @@
 
 This is a maintained, customized distribution based on [kyngs/LibreLogin](https://github.com/kyngs/LibreLogin). It separates proxy authentication, standalone Paper authentication and the Paper limbo backend into three clearly named artifacts.
 
-> **Release:** [v0.25.0](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.25.0), with Minecraft 26.3 support, complete paginated help and the `librelogin-fork` identity. The GitHub release includes Paper, Velocity, AuthLimbo, the ZIP and `SHA256SUMS.txt`; record the source commit and verify artifact checksums when deploying. Historical release 0.24.10 work used AI assistance (Freebuff assistant using GPT Luna 5.6); see `CHANGELOG.md` for the change history.
+> **Release:** [v0.25.1](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.25.1), with 2FA setup polish, QR maps on PacketEvents 2.15.x up to Minecraft 26.4 and updated Velocity/Paper APIs. The GitHub release includes Paper, Velocity and the ZIP; record the source commit when deploying. Historical release 0.24.10 work used AI assistance (Freebuff assistant using GPT Luna 5.6); see `CHANGELOG.md` for the change history.
 
 ## Package contents
 
 ```text
 LibreLogin-Velocity/
-  LibreLogin-Velocity-0.25.0.jar
+  LibreLogin-Velocity-0.25.1.jar
   README.md
   CHANGELOG.md
 LibreLogin-Paper/
-  LibreLogin-Paper-0.25.0.jar
+  LibreLogin-Paper-0.25.1.jar
   README.md
   CHANGELOG.md
 AuthLimbo/
@@ -34,24 +34,24 @@ docs/
 
 Install:
 
-- `LibreLogin-Velocity-0.25.0.jar` on the Velocity proxy.
+- `LibreLogin-Velocity-0.25.1.jar` on the Velocity proxy.
 - `AuthLimbo-1.0.0.jar` on the Paper backend named `auth`.
 
 Do **not** install `LibreLogin-Paper` on that auth backend. LibreLogin-Velocity owns authentication and AuthLimbo only supplies the protected empty limbo world.
 
 ### Standalone Paper server
 
-Install only `LibreLogin-Paper-0.25.0.jar` on the Paper server. Do not install LibreLogin-Velocity unless the server is also part of a proxy architecture.
+Install only `LibreLogin-Paper-0.25.1.jar` on the Paper server. Do not install LibreLogin-Velocity unless the server is also part of a proxy architecture.
 
 ## Dependencies and compatibility
 
-- Java 25 for Paper 26.3 deployments and release builds. Shared bytecode remains Java 21.
-- Paper API 26.3 and a compatible Velocity proxy.
-- On Velocity, install PacketEvents 2.14.0+ separately for cross-version QR projection; it is not bundled in the Velocity JAR. The Paper artifact loads its PacketEvents runtime dependency through Libby.
+- Java 25 for Paper 26.4 deployments and release builds. Shared bytecode remains Java 21.
+- Paper API 26.4.1 and a compatible Velocity proxy (Velocity API 4.4.1).
+- On Velocity, install PacketEvents 2.15.0+ separately for cross-version QR projection (clients 1.13-26.4); it is not bundled in the Velocity JAR. The Paper artifact loads its PacketEvents runtime dependency through Libby.
 - Optional Protocolize, LuckPerms, Floodgate and RedisBungee integrations when used by your network.
 - A supported database for persistent authentication data. Drivers are loaded by Libby at runtime.
 
-The maintained 1.13-26.3 range is for client protocols. It does not mean the same JAR is certified as a Paper 1.13 server plugin. Older clients connecting to a newer backend require the appropriate ViaVersion/ViaBackwards-style translation layer. Test the exact live-server matrix before production.
+The maintained 1.13-26.4 range is for client protocols. It does not mean the same JAR is certified as a Paper 1.13 server plugin. Older clients connecting to a newer backend require the appropriate ViaVersion/ViaBackwards-style translation layer. Test the exact live-server matrix before production.
 
 The internal Paper/Velocity plugin ID/name is `librelogin-fork`. New installations use `plugins/librelogin-fork/`; existing legacy data directories are reused without moving or merging files. `/librelogin` and permission nodes remain unchanged. Paper retains the `LibreLogin` provider alias; Velocity dependency declarations must use `librelogin-fork`.
 
@@ -139,7 +139,7 @@ Paper supports manual secret/URI setup. On either platform, `totp.qr-enabled: fa
 
 ## Known limitations
 
-Tablist textures remain pending. Unit tests do not certify a live Paper/Velocity/client matrix. See the [0.25.0 source notes](notes-v0.25.0.md) and packaged troubleshooting guide for details.
+Tablist textures remain pending. Unit tests do not certify a live Paper/Velocity/client matrix. See the [0.25.1 source notes](notes-v0.25.1.md) and packaged troubleshooting guide for details.
 
 ## Build the package
 
@@ -150,7 +150,7 @@ Tablist textures remain pending. Unit tests do not certify a live Paper/Velocity
 
 ## Publish the GitHub Release
 
-Publishing the source branch does not create the `v0.25.0` tag or a GitHub Release. Create and review the release tag separately after validation; the example below requires that tag and creates only a draft. Neither the build nor the CI pipeline publishes it automatically. To authenticate the GitHub CLI without placing a token in shell history:
+Publishing the source branch does not create the `v0.25.1` tag or a GitHub Release. Create and review the release tag separately after validation; the example below requires that tag and creates only a draft. Neither the build nor the CI pipeline publishes it automatically. To authenticate the GitHub CLI without placing a token in shell history:
 
 ```bash
 gh auth login --hostname github.com --git-protocol ssh --web
@@ -166,15 +166,15 @@ gh auth status
 After the tag exists, a maintainer can create a draft from the repository root:
 
 ```bash
-gh release create v0.25.0 \
-  Plugin/build/distributions/LibreLogin-0.25.0.zip \
-  Plugin/build/libs/platform/LibreLogin-Paper-0.25.0.jar \
-  Plugin/build/libs/platform/LibreLogin-Velocity-0.25.0.jar \
+gh release create v0.25.1 \
+  Plugin/build/distributions/LibreLogin-0.25.1.zip \
+  Plugin/build/libs/platform/LibreLogin-Paper-0.25.1.jar \
+  Plugin/build/libs/platform/LibreLogin-Velocity-0.25.1.jar \
   Plugin/build/libs/platform/AuthLimbo-1.0.0.jar \
   --repo mitsuba7891/LibreLogin-Fork \
-  --title "LibreLogin Fork 0.25.0" \
+  --title "LibreLogin Fork 0.25.1" \
   --draft --verify-tag \
-  --notes-file release/notes-v0.25.0.md
+  --notes-file release/notes-v0.25.1.md
 ```
 
 Do not paste the token into Git, a README, a shell script or this chat. SSH authenticates Git operations; GitHub Releases use the API and therefore require `gh auth` or `GH_TOKEN`.

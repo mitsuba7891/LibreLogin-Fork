@@ -2,6 +2,12 @@
 
 This fork artifact was reviewed and updated with AI assistance (Freebuff assistant using GPT Luna 5.6).
 
+## 0.25.1
+
+- Same `/2fa` setup banner, click-to-copy buttons and per-account `/login` usage hint as the Velocity artifact.
+- `isProxyConfigured` moved to Paper's `ServerConfiguration#isProxyEnabled` (`Bukkit.spigot().getSpigotConfig()`/`getPaperConfig()` were removed in Paper 26.4.1).
+- Compiled against Paper API 26.4.1; PacketEvents 2.15.1 is still loaded through Libby for manual/QR support on standalone servers.
+
 ## 0.25.0
 
 - Added complete paginated help and safe command suggestions with clickable page navigation.

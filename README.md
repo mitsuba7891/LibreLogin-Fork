@@ -29,21 +29,21 @@ A maintained fork and modernization of [LibreLogin](https://github.com/kyngs/Lib
 
 ## Release status
 
-- **Latest release:** [v0.25.0](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.25.0), with Minecraft 26.3 support, paginated help and the `librelogin-fork` identity. Paper, Velocity, AuthLimbo, the ZIP and SHA-256 checksums are attached to the release.
-- **Current source:** `master` uses version `0.25.0`, with complete paginated help, the `librelogin-fork` plugin identity, Paper API 26.3 and PacketEvents 2.14.0 for client protocols through 26.3. See the [release notes](release/notes-v0.25.0.md).
-- **Previously published stable:** [v0.24.12](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.24.12).
-- **Previously published pre-release:** [v0.25.0-beta.5](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.25.0-beta.5). It does not include the current 26.3 update. A source push to `master` does not itself create a new GitHub tag or downloadable release.
+- **Latest release:** [v0.25.1](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.25.1), with 2FA setup polish, QR maps on PacketEvents 2.15.x up to Minecraft 26.4 and updated Velocity/Paper APIs. Paper, Velocity and the ZIP are attached to the release.
+- **Current source:** `master` uses version `0.25.1`, with the `librelogin-fork` plugin identity, Paper API 26.4.1, Velocity API 4.4.1 and PacketEvents 2.15.1 for client protocols through 26.4. See the [release notes](release/notes-v0.25.1.md).
+- **Previously published stable:** [v0.25.0](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.25.0), with Minecraft 26.3 support, paginated help and the `librelogin-fork` identity.
+- **Previously published pre-release:** [v0.25.0-beta.5](https://github.com/mitsuba7891/LibreLogin-Fork/releases/tag/v0.25.0-beta.5). A source push to `master` does not itself create a new GitHub tag or downloadable release.
 
 The [English wiki](https://github.com/mitsuba7891/LibreLogin-Fork/wiki) covers installation, database TLS, commands, manual 2FA and troubleshooting, with categorized navigation and prominent setup notes. The repository keeps its current [wiki sources](docs/wiki/Home.md); release ZIPs preserve the documentation snapshot packaged with each build. See the [cross-fork issue review](docs/libreloginprod-issues.md) for the status of reports from LibreLoginProd.
 
-## Artifacts (0.25.0)
+## Artifacts (0.25.1)
 
 This release provides three clearly separated artifacts:
 
 | Artifact | Install on | Purpose |
 |---|---|---|
-| `LibreLogin-Velocity-0.25.0.jar` | Velocity proxy | Central authentication, sessions, premium login, commands and 2FA |
-| `LibreLogin-Paper-0.25.0.jar` | Standalone Paper server | Authentication and manual 2FA when no proxy-side LibreLogin is used |
+| `LibreLogin-Velocity-0.25.1.jar` | Velocity proxy | Central authentication, sessions, premium login, commands and 2FA |
+| `LibreLogin-Paper-0.25.1.jar` | Standalone Paper server | Authentication and manual 2FA when no proxy-side LibreLogin is used |
 | `AuthLimbo-1.0.0.jar` | Paper `auth` backend | Empty-world limbo protection for the Velocity architecture |
 
 For a Velocity network, install **LibreLogin-Velocity on the proxy** and **AuthLimbo on the Paper auth backend**. Do not install LibreLogin-Paper on that auth backend; it would create a second authentication pipeline.
@@ -54,24 +54,24 @@ At startup, LibreLogin checks the public [`librelogin-fork` Modrinth project](ht
 
 ## Requirements and compatibility
 
-- JDK/Java 25 for builds and Paper 26.3 deployments.
-- Paper API 26.3 is the server API used for compilation. Velocity remains a separate artifact.
+- JDK/Java 25 for builds and Paper 26.4 deployments.
+- Paper API 26.4.1 is the server API used for compilation. Velocity remains a separate artifact.
 - A database supported by the generated configuration when using persistent authentication data.
-- On Velocity, install PacketEvents 2.14.0+ separately for cross-version QR projection; it is compile-only and is not bundled in the Velocity JAR. The Paper artifact loads its PacketEvents runtime dependency through Libby.
+- On Velocity, install PacketEvents 2.15.0+ separately for cross-version QR projection (Minecraft clients 1.13-26.4); it is compile-only and is not bundled in the Velocity JAR. The Paper artifact loads its PacketEvents runtime dependency through Libby.
 - Optional integrations: Protocolize, LuckPerms, Floodgate and RedisBungee, only when your network uses them.
 
-The shared artifacts retain Java 21 bytecode while being compiled and tested with JDK 25. The **1.13-26.3 compatibility range refers to Minecraft client/protocol versions**, not to running this build on a Paper 1.13 server. A 26.3 server needs the network's ViaVersion/ViaBackwards-style translation layer to accept older clients; PacketEvents observes those protocols but does not replace protocol translation. Test the exact server, proxy and translation-plugin matrix before production.
+The shared artifacts retain Java 21 bytecode while being compiled and tested with JDK 25. The **1.13-26.4 compatibility range refers to Minecraft client/protocol versions**, not to running this build on a Paper 1.13 server. A 26.4 server needs the network's ViaVersion/ViaBackwards-style translation layer to accept older clients; PacketEvents observes those protocols but does not replace protocol translation. Test the exact server, proxy and translation-plugin matrix before production.
 
 ## Installation: Velocity network
 
 ### 1. Install the artifacts
 
 ```text
-Velocity/plugins/LibreLogin-Velocity-0.25.0.jar
+Velocity/plugins/LibreLogin-Velocity-0.25.1.jar
 Paper-auth/plugins/AuthLimbo-1.0.0.jar
 ```
 
-Install PacketEvents 2.14.0+ separately if QR projection is needed. Without a compatible integration, only QR maps are unavailable: manual 2FA stays available and an INFO notice explains the optional dependency. Do not install `LibreLogin-Paper` on the proxied auth server.
+Install PacketEvents 2.15.0+ separately if QR projection is needed. Without a compatible integration, only QR maps are unavailable: manual 2FA stays available and an INFO notice explains the optional dependency. Do not install `LibreLogin-Paper` on the proxied auth server.
 
 ### 2. Register backend servers in `velocity.toml`
 
@@ -125,10 +125,10 @@ The exact generated keys and comments are authoritative for your installed revis
 
 ## Standalone Paper installation
 
-Use `LibreLogin-Paper-0.25.0.jar` only when authentication is handled directly by Paper:
+Use `LibreLogin-Paper-0.25.1.jar` only when authentication is handled directly by Paper:
 
 ```text
-Paper/plugins/LibreLogin-Paper-0.25.0.jar
+Paper/plugins/LibreLogin-Paper-0.25.1.jar
 ```
 
 Start the server once. LibreLogin generates `config.yml` and `messages.yml` and requests a restart instead of leaving a new unauthenticated instance running; fill in those files before the restarted process starts again. This expected setup step is logged at INFO, not as a fatal authentication failure. Real configuration/database failures still refuse connections. Do not run both the proxy and standalone Paper authentication flows for the same player path.
@@ -249,10 +249,10 @@ This fork removes the NanoLimbo integration from the supported release architect
 Outputs:
 
 ```text
-Plugin/build/libs/platform/LibreLogin-Velocity-0.25.0.jar
-Plugin/build/libs/platform/LibreLogin-Paper-0.25.0.jar
+Plugin/build/libs/platform/LibreLogin-Velocity-0.25.1.jar
+Plugin/build/libs/platform/LibreLogin-Paper-0.25.1.jar
 Plugin/build/libs/platform/AuthLimbo-1.0.0.jar
-Plugin/build/distributions/LibreLogin-0.25.0.zip
+Plugin/build/distributions/LibreLogin-0.25.1.zip
 ```
 
 The ZIP contains one folder per component, a README and component changelog for each plugin, the root changelog and the MPL-2.0 license.

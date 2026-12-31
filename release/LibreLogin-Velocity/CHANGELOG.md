@@ -2,6 +2,13 @@
 
 This fork artifact was reviewed and updated with AI assistance (Freebuff assistant using GPT Luna 5.6).
 
+## 0.25.1
+
+- QR maps now work with PacketEvents 2.15.x and Minecraft clients up to 26.4; 26.4.1 clients are clamped to 26.4 by PacketEvents and also receive the map. The Velocity JAR no longer downloads its own PacketEvents API copy through Libby, which previously shadowed the installed PacketEvents plugin and disabled QR maps.
+- `/2fa` setup banner with clickable `otpauth://` URI and click-to-copy `[COPY SECRET]`/`[COPY URI]` buttons; the QR map lands in the middle hotbar slot; the backend is asked to snap the player to the lobby spawn via the `wheily:auth_guard` channel (AquaSpawn-aware with WheilyAuthGuard 1.4.7+).
+- `/login` usage and help only show `[2fa_code]` for accounts that have second factor enabled (dynamic `%2fa%` marker in `syntax.login`, migrated automatically); already-authenticated players get the "already authorized" reply; usage colours render through ACF again.
+- Compiled against Velocity API 4.4.1.
+
 ## 0.25.0
 
 - Added complete paginated help with permission filtering, aliases, visible descriptions and safe command suggestions.

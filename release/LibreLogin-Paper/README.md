@@ -11,7 +11,7 @@ Use this artifact when Paper itself handles authentication and no proxy-side Lib
 Copy the JAR into Paper:
 
 ```text
-Paper/plugins/LibreLogin-Paper-0.25.0.jar
+Paper/plugins/LibreLogin-Paper-0.25.1.jar
 ```
 
 Start once to generate `config.yml` and `messages.yml`, stop the server, configure them, then start again. Back up the database and plugin data before upgrades.
@@ -50,7 +50,7 @@ TOTP works through the manual secret/provisioning URI without a QR projector. Di
 
 `login-log-alias: false` disables only `/log` after restarting, preserving `/login` and `/l`. Review existing database URLs because upgraded explicit values are preserved even though new defaults use verified TLS.
 
-This artifact belongs to release `v0.25.0`. Tablist textures remain pending; live Paper/client validation is still required.
+This artifact belongs to release `v0.25.1`. Tablist textures remain pending; live Paper/client validation is still required.
 
 ## Messages
 
@@ -62,13 +62,13 @@ Use `prefix: ""` to disable it. Reload messages with `/librelogin reload message
 
 ## Dependencies
 
-- Java 25 for Paper 26.3.
-- Compiled and unit-tested against Paper API 26.3; the 1.13-26.3 range is a client/protocol range, not a Paper-server range.
+- Java 25 for Paper 26.4.
+- Compiled and unit-tested against Paper API 26.4.1; the 1.13-26.4 range is a client/protocol range, not a Paper-server range.
 - Runtime libraries and database drivers loaded through Libby.
 - Optional LuckPerms and Floodgate integrations.
-- PacketEvents 2.14.0+ is declared as a runtime library for this Paper artifact and is loaded through Libby; do not install a second copy unless your server setup explicitly requires it.
+- PacketEvents 2.15.1 is declared as a runtime library for this Paper artifact and is loaded through Libby; do not install a second copy unless your server setup explicitly requires it.
 
-Older clients require the server/network's protocol translation layer. PacketEvents supplies packet compatibility to LibreLogin but does not translate a 1.13 client into the 26.3 server protocol by itself.
+Older clients require the server/network's protocol translation layer. PacketEvents supplies packet compatibility to LibreLogin but does not translate a 1.13 client into the 26.4 server protocol by itself.
 
 ## License
 

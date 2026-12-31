@@ -2,6 +2,16 @@
 
 All notable changes in this fork are documented here. This release is based on [kyngs/LibreLogin](https://github.com/kyngs/LibreLogin) and preserves its Mozilla Public License 2.0 notices.
 
+## 0.25.1 — 2FA setup polish and QR delivery fixes
+
+- The `/2fa` setup message is a centered multi-line banner: the `otpauth://` URI is a clickable link and the secret/URI are compact click-to-copy buttons (`[COPY SECRET] | [COPY URI]`, full value on hover). Messages stay configurable via `%secret%`/`%uri%`; `FifthMessagesMigrator` rewrites older layouts automatically.
+- `/2fa` asks the backend to snap the player to the lobby spawn through the `wheily:auth_guard` channel, in front of the QR map display. Paper backends running AquaSpawn with WheilyAuthGuard 1.4.7+ teleport to the AquaSpawn join spawn; other backends fall back to the vanilla world spawn. The snap never runs while the player is locked.
+- The QR map is delivered in the middle hotbar slot (slot 5) so it is in hand immediately, in both the PacketEvents and Protocolize projectors.
+- `Usage: /login` and the help menu only mention `[2fa_code]` for accounts that actually have second factor enabled. `syntax.login` uses a dynamic `%2fa%` marker (same pattern as the login prompt) and `SixthMessagesMigrator` migrates the old default. Already-authenticated players get the normal "already authorized" reply instead of a usage reminder, and the usage line renders through ACF again so its `<c2>`/`<c3>` colour tags work.
+- Optional QR maps now work with PacketEvents 2.15.x and Minecraft clients up to 26.4 (protocol 778); 26.4.1 clients are clamped to 26.4 by PacketEvents and also receive the map.
+- Fixed a class-shadowing bug: the Velocity jar no longer downloads its own PacketEvents API copy through Libby, which previously hid the installed PacketEvents plugin and disabled QR maps. The Paper jar keeps the full Libby list because LibreLogin bootstraps PacketEvents itself there.
+- Updated Velocity API to 4.4.1, Paper API to `26.4.1.build.94-beta` and PacketEvents to 2.15.1. `isProxyConfigured` moved to Paper's `ServerConfiguration#isProxyEnabled` (`Bukkit.spigot().getSpigotConfig()`/`getPaperConfig()` were removed in 26.4.1); tests updated for Adventure 5's typed `ClickEvent` payload.
+
 ## 0.25.0 — Complete help, fork identity and Minecraft 26.3
 
 - Replaced the fixed eight-command help list with all registered, permitted commands, including optional account features and alias details.

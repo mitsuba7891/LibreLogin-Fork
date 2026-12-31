@@ -7,10 +7,10 @@ Proxy-side authentication for Velocity, based on [kyngs/LibreLogin](https://gith
 Copy the JAR into the Velocity proxy:
 
 ```text
-Velocity/plugins/LibreLogin-Velocity-0.25.0.jar
+Velocity/plugins/LibreLogin-Velocity-0.25.1.jar
 ```
 
-Install `PacketEvents 2.14.0+` separately when QR projection is required, including Minecraft 26.3 clients. It is compile-only and is not bundled. Keep only one active LibreLogin Velocity JAR.
+Install `PacketEvents 2.15.0+` separately when QR projection is required, including Minecraft 26.4 clients. It is compile-only and is not bundled. Keep only one active LibreLogin Velocity JAR.
 
 The internal ID is `librelogin-fork`. Fresh installations use `plugins/librelogin-fork/`; existing `librelogin`/`LibreLogin`/LibrePremium data directories are reused. The startup log identifies the legacy path. Update plugin dependencies referring to the old Velocity ID, but keep `/librelogin` and existing permission nodes.
 
@@ -89,18 +89,18 @@ The prefix is excluded from titles, subtitles, action bars and email templates.
 
 - Java 25 is the tested runtime for this release; the artifact retains Java 21 bytecode.
 - Compatible Velocity proxy.
-- PacketEvents 2.14.0+ as an external plugin for the preferred QR path.
+- PacketEvents 2.15.0+ as an external plugin for the preferred QR path.
 - Protocolize optional where its supported protocol range is appropriate.
 - Optional LuckPerms, Floodgate and RedisBungee integrations.
 - Database driver libraries loaded at runtime through Libby.
 
-Client/protocol handling is maintained from 1.13 through 26.3. Install the appropriate ViaVersion/ViaBackwards-style translation components for the actual backend versions; PacketEvents does not perform protocol translation by itself. AuthLimbo is required on the configured Paper authentication backend and performs the safe chat/interaction lock for modern signed-chat clients.
+Client/protocol handling is maintained from 1.13 through 26.4. Install the appropriate ViaVersion/ViaBackwards-style translation components for the actual backend versions; PacketEvents does not perform protocol translation by itself. AuthLimbo is required on the configured Paper authentication backend and performs the safe chat/interaction lock for modern signed-chat clients.
 
 ## Troubleshooting
 
 - **Limbo not running:** confirm the `auth` Paper backend is online, registered under the same name in `velocity.toml` and listed under `limbo`.
 - **Backend closes immediately:** verify modern forwarding and matching secrets; do not run LibreLogin-Paper on the auth backend.
-- **QR unavailable:** install PacketEvents 2.14.0+ for 1.13–26.3, or use the manual provisioning URI output. Missing optional image integrations are reported at INFO and do not disable 2FA. Protocolize's fallback only covers clients through 1.21.3.
+- **QR unavailable:** install PacketEvents 2.15.0+ for 1.13–26.4, or use the manual provisioning URI output. Missing optional image integrations are reported at INFO and do not disable 2FA. Protocolize's fallback only covers clients through 1.21.3.
 - **Messages unchanged:** run `/librelogin reload messages` or restart the proxy.
 
 ## License
